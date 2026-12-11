@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>HauntedHouse</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+
+</head>
+
+<body>
+
+    <main id="game">
+
+        <!-- صورة المشهد -->
+
+        <div id="frame">
+
+            <div id="imageLayer">
+
+                <img id="sceneImage"
+                     usemap="#sceneMap"
+                     alt="مشهد اللعبة"
+                     hidden>
+
+                <map name="sceneMap" id="sceneMap"></map>
+
+                <div id="debugBoxes"></div>
+
+                <!-- الورقة القديمة -->
+
+                <div id="scratchLayer" hidden>
+
+                    <div id="scratchHint">
+                        امسح الغبار عن الورقة
+                    </div>
+
+                    <div id="scratchText"></div>
+
+                    <div id="scratchProgressWrap">
+                        <div id="scratchProgressBar"></div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div id="measureLayer" hidden></div>
+
+        </div>
+
+        <!-- تأثيرات الإضاءة -->
+
+        <div class="dark-overlay"></div>
+
+        <div id="flashlightEffect" hidden></div>
+
+        <!-- عنوان اللعبة -->
+
+        <header>
+
+            <h1>المنزل المهجور</h1>
+
+            <p class="subtitle">HAUNTED HOUSE</p>
+
+            <p id="endings">
+                النهايات المكتشفة: 0 من 4
+            </p>
+
+        </header>
+
+        <!-- حقيبة الأغراض -->
+
+        <aside class="inventory">
+
+            <h2>🎒 حقيبة الأغراض</h2>
+
+            <div id="items">
+                الحقيبة فارغة
+            </div>
+
+            <button id="flashlightButton" hidden>
+                تشغيل المصباح
+            </button>
+
+        </aside>
+
+        <!-- الإشعارات -->
+
+        <div id="notification"
+             aria-live="polite"
+             hidden>
+        </div>
+
+        <!-- الحوار والاختيارات -->
+
+        <section class="story">
+
+            <h2 id="sceneTitle"></h2>
+
+            <h1 id="storyText"></h1>
+
+            <!-- لغز القفل -->
+
+            <div id="lockPanel" hidden>
+
+                <h2>أدخل الاسم الصحيح</h2>
+
+                <div id="letterSelects" dir="ltr"></div>
+
+                <button id="unlockButton">
+                    فتح القفل
+                </button>
+
+                <p id="lockMessage"></p>
+
+            </div>
+
+            <!-- النهاية -->
+
+            <div id="endingBanner" hidden></div>
+
+            <!-- خيارات اللاعب -->
+
+            <div id="choices"></div>
+
+        </section>
+
+        <!-- أدوات التحكم -->
+
+        <footer>
+
+            <label>
+
+                <input type="checkbox"
+                       id="typing"
+                       checked>
+
+                الكتابة التدريجية
+
+            </label>
+
+            <button id="restart">
+                إعادة اللعبة
+            </button>
+
+            <button id="debugH">H</button>
+
+            <button id="debugC">C</button>
+
+            <output id="coords" dir="ltr"></output>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>
