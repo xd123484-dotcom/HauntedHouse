@@ -1492,7 +1492,7 @@ function showScene(id) {
     playSceneEffects();
 
     playSceneDialogue();
-
+    saveProgress();
 }
 
 
@@ -1808,7 +1808,7 @@ function collectItem(item) {
     if (inventory[item]) return;
 
     inventory[item] = true;
-
+    saveProgress();
     showNotification("حصلت على " + itemNames[item]);
 
     updateInventory();
@@ -1852,7 +1852,7 @@ $("flashlightButton").onclick = () => {
     if (!inventory.flashlight) return;
 
     flashlightOn = !flashlightOn;
-
+        saveProgress();
     if (
         currentScene === "corridorWithLight" &&
         flashlightOn
@@ -2204,7 +2204,7 @@ frame.addEventListener("pointermove", event => {
 
     if (!insidePaper) return;
 
-    scratchProgress += 1.2;
+    scratchProgress += 0.3;
 
     if (scratchProgress > 100) {
 
@@ -3297,7 +3297,13 @@ const sceneDialogues = {
 
     secretEnding: [],
 
-    grandpaSecret: [],
+        grandpaSecret: [
+
+        "granddaughter_04",
+        "grandfather_06",
+        "grandfather_07"
+
+    ],
 
 
     // ======================================
@@ -3814,7 +3820,178 @@ houseSoundButton.onclick = function () {
 // 59. تشغيل اللعبة
 // ==========================================
 
-showScene("a1");
+const SAVE_KEY = "hauntedProgress";
+
+// مشاهد ما بعد النهاية: لا يُحفظ التقدم فيها
+const noSaveScenes = [
+    "grandpaLoss",
+    "grandpaSurvival",
+    "granddaughterQuestion",
+    "finalLucy",
+    "grandpaDark",
+    "grandpaSecret"
+];
+
+
+function clearProgress() {
+
+    try {
+        localStorage.removeItem(SAVE_KEY);
+    } catch (error) {
+        console.log("تعذر حذف التقدم");
+    }
+
+}
+
+
+function saveProgress() {
+
+    const scene = scenes[currentScene];
+
+    if (!scene) return;
+
+    // عند الوصول لنهاية يُمسح التقدم وتبقى النهايات المكتشفة
+    if (scene.ending || noSaveScenes.includes(currentScene)) {
+
+        clearProgress();
+
+        return;
+
+    }
+
+    try {
+
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+
+            scene: currentScene,
+
+            inventory: {
+                key: inventory.key,
+                flashlight: inventory.flashlight,
+                ball: inventory.ball
+            },
+
+            flashlightOn: flashlightOn,
+            lucySeen: lucySeen,
+            hasFallen: hasFallen,
+            lockOpened: lockOpened,
+            puzzleMusicActive: puzzleMusicActive
+
+        }));
+
+    } catch (error) {
+
+        console.log("تعذر حفظ التقدم");
+
+    }
+
+}
+
+
+function loadProgress() {
+
+    try {
+
+        const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+
+        if (!data || !scenes[data.scene]) return null;
+
+        return data;
+
+    } catch (error) {
+
+        return null;
+
+    }
+
+}
+
+
+function updateIntro() {
+
+    $("introEndings").textContent =
+        `النهايات المكتشفة: ${discovered.size} من 4`;
+
+    $("continueButton").hidden = !loadProgress();
+
+}
+
+
+function showIntro() {
+
+    clearInterval(timer);
+    clearTimeout(lockTimer);
+    clearTimeout(notificationTimer);
+
+    $("notification").hidden = true;
+
+    stopSceneDialogue();
+    stopAllHouseSounds();
+
+    updateIntro();
+
+    $("introScreen").hidden = false;
+
+    (
+        $("continueButton").hidden
+        ? $("startButton")
+        : $("continueButton")
+    ).focus();
+
+}
+
+
+$("startButton").onclick = () => {
+
+    if (
+        loadProgress() &&
+        !confirm("يوجد تقدم محفوظ وسيتم حذفه عند بدء لعبة جديدة. هل تريد المتابعة؟")
+    ) return;
+
+    $("introScreen").hidden = true;
+
+    restart();
+
+};
+
+
+$("continueButton").onclick = () => {
+
+    const data = loadProgress();
+
+    if (!data) {
+
+        updateIntro();
+
+        return;
+
+    }
+
+    $("introScreen").hidden = true;
+
+    const saved = data.inventory || {};
+
+    inventory.key = Boolean(saved.key);
+    inventory.flashlight = Boolean(saved.flashlight);
+    inventory.ball = Boolean(saved.ball);
+
+    flashlightOn = Boolean(data.flashlightOn);
+    lucySeen = Boolean(data.lucySeen);
+    hasFallen = Boolean(data.hasFallen);
+    lockOpened = Boolean(data.lockOpened);
+    puzzleMusicActive = Boolean(data.puzzleMusicActive);
+
+    if (measure) toggleC();
+
+    showScene(data.scene);
+
+};
+
+
+$("menuButton").onclick = showIntro;
+
+
+showIntro();
 
 
 // ==========================================
