@@ -1488,3 +1488,28 @@ button, select, area {
 @media (prefers-reduced-motion: reduce) {
     .intro-title { animation: none; }
 }
+#loadingBox {
+    width: min(100%, 320px);
+    margin-bottom: 10px;
+}
+
+#loadingText {
+    margin: 0 0 8px;
+    color: #ffcf8b;
+    font-size: 16px;
+}
+
+#loadingBar {
+    height: 12px;
+    border: 1px solid #d9aa71;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+#loadingFill {
+    width: 0%;
+    height: 100%;
+    background: #d9aa71;
+    transition: width 0.2s;
+}

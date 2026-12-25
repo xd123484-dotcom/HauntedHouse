@@ -3990,7 +3990,129 @@ $("continueButton").onclick = () => {
 
 $("menuButton").onclick = showIntro;
 
+// ==========================================
+// تحميل كل الملفات قبل البدء
+// ==========================================
 
+function collectAssets() {
+
+    const images = new Set();
+    const audios = new Set();
+
+    // الصور
+    Object.values(scenes).forEach(scene => {
+        if (scene.image) images.add(scene.image);
+    });
+
+    // الحوارات
+    Object.values(sceneDialogues).forEach(list => {
+        list.forEach(name => {
+            audios.add(dialogueFolder + name + ".mp3");
+        });
+    });
+
+    // المؤثرات والموسيقى
+    Object.values(houseSounds).forEach(audio => {
+        audios.add(audio.getAttribute("src") || audio.src);
+    });
+
+    return {
+        images: [...images],
+        audios: [...audios]
+    };
+
+}
+
+
+function loadImageFile(fileName) {
+
+    return new Promise(resolve => {
+
+        const paths = getImagePaths(fileName);
+
+        let i = 0;
+
+        function tryNext() {
+
+            if (i >= paths.length) {
+                resolve();
+                return;
+            }
+
+            const test = new Image();
+
+            test.onload = () => resolve();
+            test.onerror = tryNext;
+
+            test.src = paths[i++];
+
+        }
+
+        tryNext();
+
+    });
+
+}
+
+
+function loadAudioFile(path) {
+
+    return fetch(path)
+        .then(response => response.blob())
+        .catch(() => {});
+
+}
+
+
+function preloadEverything() {
+
+    const { images, audios } = collectAssets();
+
+    const total = images.length + audios.length;
+
+    let done = 0;
+
+    function update() {
+
+        done++;
+
+        const percent = Math.round(done / total * 100);
+
+        $("loadingFill").style.width = percent + "%";
+
+        $("loadingText").textContent =
+            `جارٍ التحميل... ${percent}%`;
+
+    }
+
+    const tasks = [
+
+        ...images.map(name =>
+            loadImageFile(name).then(update)
+        ),
+
+        ...audios.map(path =>
+            loadAudioFile(path).then(update)
+        )
+
+    ];
+
+    Promise.all(tasks).then(() => {
+
+        $("loadingText").textContent = "اللعبة جاهزة!";
+
+        $("startButton").disabled = false;
+
+        setTimeout(() => {
+            $("loadingBox").hidden = true;
+        }, 800);
+
+    });
+
+}
+
+
+preloadEverything();
 showIntro();
 
 
