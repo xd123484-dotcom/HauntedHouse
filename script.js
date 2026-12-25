@@ -4063,14 +4063,16 @@ function loadAudioFile(path) {
 
 }
 
-
 function preloadEverything() {
 
     const { images, audios } = collectAssets();
 
-    const total = images.length + audios.length;
+    const total = images.length;
 
     let done = 0;
+    let next = 0;
+
+    const PARALLEL = 6;
 
     function update() {
 
@@ -4081,38 +4083,75 @@ function preloadEverything() {
         $("loadingFill").style.width = percent + "%";
 
         $("loadingText").textContent =
-            `جارٍ التحميل... ${percent}%`;
+            `جارٍ تحميل الصور... ${percent}%`;
+
+        if (done >= total) finish();
 
     }
 
-    const tasks = [
-
-        ...images.map(name =>
-            loadImageFile(name).then(update)
-        ),
-
-        ...audios.map(path =>
-            loadAudioFile(path).then(update)
-        )
-
-    ];
-
-    Promise.all(tasks).then(() => {
+    function finish() {
 
         $("loadingText").textContent = "اللعبة جاهزة!";
 
         $("startButton").disabled = false;
 
+        $("continueButton").disabled = false;
+
         setTimeout(() => {
             $("loadingBox").hidden = true;
         }, 800);
 
-    });
+        // بعد الصور: الأصوات في الخلفية
+        preloadAudioInBackground(audios);
+
+    }
+
+    function worker() {
+
+        if (next >= total) return;
+
+        const name = images[next++];
+
+        loadImageFile(name).then(() => {
+            update();
+            worker();
+        });
+
+    }
+
+    if (total === 0) {
+        finish();
+        return;
+    }
+
+    for (let i = 0; i < PARALLEL; i++) worker();
 
 }
 
 
-preloadEverything();
+function preloadAudioInBackground(audios) {
+
+    let next = 0;
+
+    const PARALLEL = 3;
+
+    function worker() {
+
+        if (next >= audios.length) return;
+
+        const path = audios[next++];
+
+        fetch(path)
+            .then(response => response.blob())
+            .catch(() => {})
+            .then(worker);
+
+    }
+
+    for (let i = 0; i < PARALLEL; i++) worker();
+
+}
+
 showIntro();
 
 
